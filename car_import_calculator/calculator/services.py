@@ -1,5 +1,5 @@
 import requests
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as elemTree
 from datetime import date
 
 
@@ -10,7 +10,7 @@ def get_currency_rates():
     response = requests.get(CBR_URL, timeout=5)
     response.raise_for_status()
 
-    root = ET.fromstring(response.content)
+    root = elemTree.fromstring(response.content)
 
     rates = {}
     for valute in root.findall("Valute"):
