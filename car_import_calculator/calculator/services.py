@@ -1,7 +1,7 @@
 import requests
 import xml.etree.ElementTree as elemTree
 from datetime import datetime
-from .models import UtilFeeRule, CustomsFeeRule
+from .models import UtilFeeRule, CustomsFeeRule, CustomsDutyRule
 
 CBR_URL = "https://www.cbr.ru/scripts/XML_daily.asp"
 
@@ -84,4 +84,10 @@ def calculate_euros_per_1_cubic_customs_fee(year=None, engine_volume=None, engin
             return rule.euros_per_1_cubic
 
     return 0
+
+def calculate_customs_duty(price_in_rub):
+    rules = CustomsDutyRule.objects.all()
+    for rule in rules:
+        if rule.min_value <= price_in_rub <= rule.max_value:
+            return rule.fee
 

@@ -104,3 +104,10 @@ class CustomsFeeRule(models.Model):
     engine_volume_max = models.IntegerField()  # cm3
 
     euros_per_1_cubic = models.FloatField()  # €/cm3
+
+class CustomsDutyRule(models.Model):
+    min_value = models.BigIntegerField(verbose_name="Минимальная стоимость ТС", help_text="Включительно от")
+    max_value = models.BigIntegerField(verbose_name="Максимальная стоимость ТС",
+                                       help_text="Включительно до, 0 если без ограничения")
+    fee = models.DecimalField(verbose_name="Ставка сбора", max_digits=10, decimal_places=2)
+

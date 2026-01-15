@@ -1,7 +1,8 @@
 from django.shortcuts import render
 from .forms import ImportedCarForm
 from .models import CostCalculation, ImportedCar, UtilFeeRule
-from .services import calculate_util_fee, get_currency_rates, calculate_euros_per_1_cubic_customs_fee
+from .services import (calculate_util_fee, get_currency_rates,
+                       calculate_euros_per_1_cubic_customs_fee, calculate_customs_duty)
 
 
 def calculate_view(request):
@@ -32,7 +33,10 @@ def calculate_view(request):
                 engine_type=car.engine_type,
                 price = car.price_foreign
             ) * rate * car.engine_volume
-            customs_duty = 5000
+
+            customs_duty = calculate_customs_duty(
+                price_in_rub=car.price_foreign,
+            )
 
             CostCalculation.objects.create(
                 car=car,
