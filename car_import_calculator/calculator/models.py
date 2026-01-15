@@ -53,18 +53,14 @@ class CostCalculation(models.Model):
     )
 
     util_fee = models.FloatField()
-    customs_fee = models.FloatField()
-    customs_duty = models.FloatField()
+    customs_fee = models.FloatField() # пошлина
+    customs_duty = models.FloatField() # сбор
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property
     def total_cost_rub(self):
         return self.util_fee + self.customs_fee + self.customs_duty
-
-
-from django.db import models
-
 
 class UtilFeeRule(models.Model):
     CAR_TYPES = [
@@ -91,3 +87,20 @@ class UtilFeeRule(models.Model):
 
     def __str__(self):
         return f"{self.car_type} {self.power_min}-{self.power_max}HP {self.age_category}"
+
+class CustomsFeeRule(models.Model):
+    YEAR_TYPES = [
+        ('0-3', '0-3'),
+        ('3-5', '3-5'),
+        ('5+', '5+'),
+    ]
+
+    year_type = models.CharField(max_length=5, choices=YEAR_TYPES)
+
+    price_min = models.IntegerField()      # EUR
+    price_max = models.IntegerField()      # EUR
+
+    engine_volume_min = models.IntegerField()  # cm3
+    engine_volume_max = models.IntegerField()  # cm3
+
+    euros_per_1_cubic = models.FloatField()  # €/cm3

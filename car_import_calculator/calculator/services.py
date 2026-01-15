@@ -1,7 +1,7 @@
 import requests
 import xml.etree.ElementTree as elemTree
-
-from .models import UtilFeeRule
+from datetime import datetime
+from .models import UtilFeeRule, CustomsFeeRule
 
 CBR_URL = "https://www.cbr.ru/scripts/XML_daily.asp"
 
@@ -22,17 +22,8 @@ def get_currency_rates():
     return rates
 
 
-def calculate_util_fee(car=None, *, year=None, engine_volume=None, power=None, engine_type=None, importer_type=None):
-    if car:
-        year = car.year
-        engine_volume = getattr(car, "engine_volume", None)
-        power = getattr(car, "power", None)
-        engine_type = getattr(car, "engine_type", None)
-        importer_type = getattr(car, "importer_type", None)
-    elif None in (year, engine_volume, power, engine_type, importer_type):
-        raise ValueError("Нужно передать либо car, либо все параметры отдельно")
-
-    current_year = 2026
+def calculate_util_fee (year=None, engine_volume=None, power=None, engine_type=None, importer_type=None):
+    current_year = datetime.now().year
     age_category = "0-3" if (current_year - year) <= 3 else "3+"
 
     if engine_type == 'electro':
@@ -65,3 +56,32 @@ def calculate_util_fee(car=None, *, year=None, engine_volume=None, power=None, e
                 return rule.commercial_fee
 
     return 0
+
+def calculate_euros_per_1_cubic_customs_fee(year=None, engine_volume=None, engine_type=None, price=None):
+    if engine_type == 'electro':
+        return 0
+
+    current_year = datetime.now().year
+    year_diff = current_year - year
+    if year_diff < 3:
+        age_category = "0-3"
+    elif year_diff < 5:
+        age_category = "3-5"
+    else:
+        age_category = "5+"
+
+    rules = CustomsFeeRule.objects.filter(
+        year_type=age_category,
+    )
+
+    if age_category == "0-3":
+        for rule in rules:
+            if rule.price_min <= price <= rule.price_max:
+                return rule.euros_per_1_cubic
+
+    for rule in rules:
+        if rule.engine_volume_min <= engine_volume <= rule.engine_volume_max:
+            return rule.euros_per_1_cubic
+
+    return 0
+

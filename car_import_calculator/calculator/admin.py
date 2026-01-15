@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import ImportedCar, CostCalculation, UtilFeeRule
+from .models import ImportedCar, CostCalculation, UtilFeeRule, CustomsFeeRule
 
 
 @admin.register(ImportedCar)
@@ -61,3 +61,17 @@ class UtilFeeRuleAdmin(admin.ModelAdmin):
     )
     list_filter = ('car_type', 'age_category', 'power_min', 'power_max')
     search_fields = ('car_type',)
+
+@admin.register(CustomsFeeRule)
+class CustomsFeeRuleAdmin(admin.ModelAdmin):
+    list_display = (
+        'year_type',
+        'price_min',
+        'price_max',
+        'engine_volume_min',
+        'engine_volume_max',
+        'euros_per_1_cubic',
+    )
+    list_filter = ('year_type',)
+    search_fields = ('year_type',)
+    ordering = ('year_type', 'price_min')
