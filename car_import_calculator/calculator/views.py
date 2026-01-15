@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from .forms import ImportedCarForm
-from .models import CostCalculation
+from .models import CostCalculation, ImportedCar, UtilFeeRule
 from .services import calculate_util_fee, get_currency_rates
 
 
@@ -11,28 +11,32 @@ def calculate_view(request):
     if request.method == "POST" and form.is_valid():
         car = form.save(commit=False)
 
-        rate = rates.get(car.price_currency)
-        car.price_rub = round(car.price_foreign * rate, 2)
-        car.save()
+        if car.price_foreign is None or not car.price_currency or car.price_currency not in rates:
+            form.add_error("price_foreign", "Введите цену и выберите валюту")
+        else:
+            rate = rates[car.price_currency]
+            car.price_rub = round(car.price_foreign * rate, 2)
+            car.save()
 
-        util_fee = calculate_util_fee(
-            year=car.year,
-            engine_volume=car.engine_volume,
-            power=car.power,
-            importer_type=car.importer_type,
-        )
+            util_fee = calculate_util_fee(
+                year=car.year,
+                engine_volume=car.engine_volume,
+                power=car.power,
+                engine_type=car.engine_type,
+                importer_type=car.importer_type,
+            )
 
-        customs_fee = car.price_rub * 0.15
-        customs_duty = 5000
+            customs_fee = car.price_rub * 0.15
+            customs_duty = 5000
 
-        CostCalculation.objects.create(
-            car=car,
-            util_fee=util_fee,
-            customs_fee=customs_fee,
-            customs_duty=customs_duty,
-        )
+            CostCalculation.objects.create(
+                car=car,
+                util_fee=util_fee,
+                customs_fee=customs_fee,
+                customs_duty=customs_duty,
+            )
 
-        form = ImportedCarForm()
+            form = ImportedCarForm()
 
     calculations = (
         CostCalculation.objects

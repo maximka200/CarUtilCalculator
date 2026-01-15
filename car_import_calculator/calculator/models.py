@@ -62,3 +62,32 @@ class CostCalculation(models.Model):
     def total_cost_rub(self):
         return self.util_fee + self.customs_fee + self.customs_duty
 
+
+from django.db import models
+
+
+class UtilFeeRule(models.Model):
+    CAR_TYPES = [
+        ('electro', 'Электро'),
+        ('gas', 'Бензин'),
+    ]
+
+    car_type = models.CharField(max_length=20, choices=CAR_TYPES)
+    engine_volume_min = models.FloatField()
+    engine_volume_max = models.FloatField(
+        null=True,
+        blank=True
+    )
+    power_min = models.IntegerField()
+    power_max = models.IntegerField(null=True, blank=True)
+    age_category = models.CharField(max_length=10)
+
+    commercial_coef = models.FloatField()
+    commercial_fee = models.IntegerField()
+    personal_coef = models.FloatField()
+    personal_fee = models.IntegerField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.car_type} {self.power_min}-{self.power_max}HP {self.age_category}"
