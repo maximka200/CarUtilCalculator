@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-+k#j$u_&w6)d@%-!6=6^%lx=48r-0#^#hz@lcl+yb*q*8%q1ni
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['maxosiches.pythonanywhere.com', '127.0.0.1']
 
 
 # Application definition
@@ -116,3 +116,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+import os
+# Эта папка создастся автоматически при команде collectstatic
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
